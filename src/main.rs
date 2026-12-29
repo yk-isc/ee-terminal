@@ -26,10 +26,6 @@ enum FormAction {
 fn main() -> Result<()> {
     let mut state = AppState::default();
     state.is_add_new = false;
-
-    state.items.push(TodoItem{ is_done: false, description: String::from("desc 1"), });
-    state.items.push(TodoItem{ is_done: false, description: String::from("desc 2"), });
-    state.items.push(TodoItem{ is_done: false, description: String::from("desc 3"), });
     color_eyre::install()?;
 
     let terminal = ratatui::init();
