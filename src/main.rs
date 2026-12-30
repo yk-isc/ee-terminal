@@ -1,6 +1,6 @@
 use color_eyre::eyre::{Ok, Result};
 use ratatui::{
-    DefaultTerminal, Frame, crossterm::event::{self, Event, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, style::{Color, Style, Stylize}, widgets::{Block, BorderType, List, ListItem, ListState, Padding, Paragraph, Widget},
+    DefaultTerminal, Frame, crossterm::event::{self, Event, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, style::{Color, Style, Stylize}, text::ToSpan, widgets::{Block, BorderType, List, ListItem, ListState, Padding, Paragraph, Widget},
 };
 
 #[derive(Debug, Default)]
@@ -91,6 +91,13 @@ fn handle_add_new(key: KeyEvent, app_state: &mut AppState) -> FormAction {
 fn handle_key(key:KeyEvent, app_state: &mut AppState) -> bool {
     if key.kind == KeyEventKind::Press {
         match key.code {
+            event::KeyCode::Enter => {
+                if let Some(index) = app_state.list_state.selected() {
+                    if let Some(item) = app_state.items.get_mut(index) {
+                        item.is_done = !item.is_done;
+                    }
+                }
+            }
             event::KeyCode::Esc => {
                 return true; //breaks loop with esc
             }
@@ -118,13 +125,13 @@ fn handle_key(key:KeyEvent, app_state: &mut AppState) -> bool {
 }
 
 fn render(frame: &mut Frame, app_state: &mut AppState) {
+    let [border_area] = Layout::vertical([Constraint::Fill(1)])
+        .margin(1)
+        .areas(frame.area());
 
     if app_state.is_add_new {
-        Paragraph::new(app_state.input_value.as_str()).block(Block::bordered().fg(Color::Green).padding(Padding::uniform(1)).border_type(BorderType::Rounded)).render(frame.area(), frame.buffer_mut());
+        Paragraph::new(app_state.input_value.as_str()).block(Block::bordered().title(" Input Description ".to_span().into_centered_line()).fg(Color::Green).padding(Padding::uniform(1)).border_type(BorderType::Rounded)).render(border_area, frame.buffer_mut());
     } else {
-        let [border_area] = Layout::vertical([Constraint::Fill(1)])
-            .margin(1)
-            .areas(frame.area());
         let [inner_area] = Layout::vertical([Constraint::Fill(1)])
             .margin(1)
             .areas(border_area);
@@ -134,12 +141,14 @@ fn render(frame: &mut Frame, app_state: &mut AppState) {
             .fg(Color::Rgb(255, 165, 0))
             .render(border_area, frame.buffer_mut());
 
-        let list = List::new(
-            app_state
-            .items
-            .iter()
-            .map(|x| ListItem::from(x.description.as_str())),
-        )
+        let list = List::new(app_state.items.iter().map(|x| {
+            let value = if x.is_done {
+                x.description.to_span().crossed_out()
+            } else {
+                x.description.to_span()
+            };
+            ListItem::from(value)
+        }))
         .highlight_symbol(">")
         .highlight_style(Style::default().fg(Color::Green)); // makes the highlight color
         frame.render_stateful_widget(list, inner_area, &mut app_state.list_state);
