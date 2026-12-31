@@ -17,7 +17,30 @@ impl ActiveModule {
 
     pub fn title(self) -> &'static str {
         match self {
-            
+            ActiveModule::Projects => "1. Lab Projects",
+            ActiveModule::Components => "2. BOM/Parts",
+            ActiveModule::Calculator => "3. Circuit Calc",
         }
     }
+}
+
+#[derive(Debug, Default)]
+pub struct AppState {
+    pub active_module: ActiveModule,
+    pub items: Vec<TodoItem>,
+    pub list_state: ListState,
+    pub is_add_new: bool,
+    pub input_value: String,
+}
+
+#[derive(Debug, Default)]
+pub struct TodoItem {
+    pub is_done: bool,
+    pub description: String,
+}
+
+pub enum FormAction {
+    None,
+    Submit,
+    Escape,
 }
