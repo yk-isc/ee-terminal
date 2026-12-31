@@ -1,3 +1,7 @@
+mod app;
+mod event;
+mod ui;
+
 use color_eyre::eyre::{Ok, Result};
 use ratatui::{
     DefaultTerminal, Frame, crossterm::event::{self, Event, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, style::{Color, Style, Stylize}, text::ToSpan, widgets::{Block, BorderType, List, ListItem, ListState, Padding, Paragraph, Widget},
