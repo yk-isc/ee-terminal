@@ -130,27 +130,41 @@ fn render(frame: &mut Frame, app_state: &mut AppState) {
         .areas(frame.area());
 
     if app_state.is_add_new {
-        Paragraph::new(app_state.input_value.as_str()).block(Block::bordered().title(" Input Description ".to_span().into_centered_line()).fg(Color::Green).padding(Padding::uniform(1)).border_type(BorderType::Rounded)).render(border_area, frame.buffer_mut());
+        render_input_form(app_state, border_area, frame);
     } else {
-        let [inner_area] = Layout::vertical([Constraint::Fill(1)])
-            .margin(1)
-            .areas(border_area);
-
-        Block::bordered()
-            .border_type(BorderType::Rounded)
-            .fg(Color::Rgb(255, 165, 0))
-            .render(border_area, frame.buffer_mut());
-
-        let list = List::new(app_state.items.iter().map(|x| {
-            let value = if x.is_done {
-                x.description.to_span().crossed_out()
-            } else {
-                x.description.to_span()
-            };
-            ListItem::from(value)
-        }))
-        .highlight_symbol(">")
-        .highlight_style(Style::default().fg(Color::Green)); // makes the highlight color
-        frame.render_stateful_widget(list, inner_area, &mut app_state.list_state);
+        render_list(border_area, frame, app_state);
     }
+}
+
+fn render_input_form (
+    app_state: &mut AppState,
+    border_area: ratatui::prelude::Rect,
+    frame: &mut Frame<'_>,
+) {
+    Paragraph::new(app_state.input_value.as_str()).block(Block::bordered().title(" Input Description ".to_span().into_centered_line()).title_bottom(" Back [Esc] Confirm [Enter] ".to_span().to_centered_line()).fg(Color::Green).padding(Padding::uniform(1)).border_type(BorderType::Rounded)).render(border_area, frame.buffer_mut());
+}
+
+fn render_list(border_area: ratatui::prelude::Rect, frame: &mut Frame<'_>, app_state: &mut AppState) {
+    let [inner_area] = Layout::vertical([Constraint::Fill(1)])
+        .margin(1)
+        .areas(border_area);
+
+    Block::bordered()
+        .border_type(BorderType::Rounded)
+        .title(" Album ".to_span().into_centered_line())
+        .title_bottom(" New Task [a] Down [j] Up [k] Delete [d] Mark Complete [Enter] Close [Esc] ".to_span().into_centered_line())
+        .fg(Color::Rgb(255, 165, 0))
+        .render(border_area, frame.buffer_mut());
+
+    let list = List::new(app_state.items.iter().map(|x| {
+        let value = if x.is_done {
+            x.description.to_span().crossed_out()
+        } else {
+            x.description.to_span()
+        };
+        ListItem::from(value)
+    }))
+    .highlight_symbol(">")
+    .highlight_style(Style::default().fg(Color::Green)); // makes the highlight color
+    frame.render_stateful_widget(list, inner_area, &mut app_state.list_state);
 }
