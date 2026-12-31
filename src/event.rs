@@ -14,4 +14,5 @@ pub fn handle_add_new(key: KeyEvent, app_state: &mut AppState) -> FormAction {
             _ => {}
         }
     }
+    FormAction::None
 }
