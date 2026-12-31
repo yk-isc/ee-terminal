@@ -6,7 +6,7 @@ use color_eyre::eyre::{Ok, Result};
 use app::{AppState, FormAction, TodoItem};
 use event::{handle_add_new, handle_key};
 use ratatui::{
-    DefaultTerminal, crossterm::event::{self, Event},
+    DefaultTerminal, crossterm::event::{read, Event},
 };
 
 fn main() -> Result<()> {
@@ -25,7 +25,7 @@ fn run(mut terminal: DefaultTerminal, app_state:&mut AppState) -> Result<()> {
         //Rendering
         terminal.draw(|f| ui::render(f, app_state))?;
         //Input handling
-        if let Event::Key(key) = event::read()? {
+        if let Event::Key(key) = read()? {
             if app_state.is_add_new {
                 match handle_add_new(key, app_state) {
                     FormAction::None => {},
