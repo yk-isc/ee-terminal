@@ -27,7 +27,7 @@ pub fn render(frame: &mut Frame, app_state: &mut AppState) {
             }
         }
         ActiveModule::Components => {
-            Paragraph::new("BOM & Component Inventory [1 to return to Lab Projects]")
+            Paragraph::new("BOM & Component Inventory [Ctrl + 1 to return to Lab Projects]")
                 .block(
                     Block::bordered()
                     .border_type(BorderType::Rounded)
@@ -113,7 +113,7 @@ fn render_sidebar(area: Rect, frame:  &mut Frame<'_>, app_state: &AppState) {
         Block::bordered()
             .border_type(BorderType::Rounded)
             .title(" EME Environment ".to_span().into_centered_line())
-            .title_bottom(" [1-3] Switch ".to_span().into_centered_line())
+            .title_bottom(" [Ctrl + 1-3] Switch ".to_span().into_centered_line())
             .fg(Color::Rgb(255, 165, 0)),
     )
     .render(area, frame.buffer_mut());
