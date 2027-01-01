@@ -73,7 +73,7 @@ fn render_calculator(area: Rect, frame: &mut Frame<'_>, app_state: &AppState) {
             .iter()
             .map(|_| Constraint::Fill(1))
             .collect::<Vec<_>>(),
-    ).areas::<3>(inputs_area);
+    ).split(inputs_area);
 
     for (i, label) in labels.iter().enumerate() {
         let is_selected = i == app_state.calc.active_field;
