@@ -1,4 +1,4 @@
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use crate::app::{ActiveModule, AppState, FormAction};
 
@@ -25,13 +25,28 @@ pub fn handle_add_new(key: KeyEvent, app_state: &mut AppState) -> FormAction {
 
 pub fn handle_key(key: KeyEvent, app_state: &mut AppState) -> bool {
     if key.kind == KeyEventKind::Press {
+        if key.modifiers.contains(KeyModifiers::CONTROL) {
+            match key.code {
+                KeyCode::Char('1') => {
+                    app_state.active_module = ActiveModule::Projects;
+                    return false;
+                }
+                KeyCode::Char('2') => {
+                    app_state.active_module = ActiveModule::Components;
+                    return false;
+                }
+                KeyCode::Char('3') => {
+                    app_state.active_module = ActiveModule::Calculator;
+                    return false;
+                }
+                _ => {}
+            }
+        }
+
         match key.code {
             KeyCode::Esc => {
                 return true; // breaks loop with esc
             }
-            KeyCode::Char('1') => app_state.active_module = ActiveModule::Projects,
-            KeyCode::Char('2') => app_state.active_module = ActiveModule::Components,
-            KeyCode::Char('3') => app_state.active_module = ActiveModule::Calculator,
 
             // lab projects
             KeyCode::Enter if app_state.active_module == ActiveModule::Projects => {
