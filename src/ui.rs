@@ -37,16 +37,66 @@ pub fn render(frame: &mut Frame, app_state: &mut AppState) {
                 .render(workspace_area, frame.buffer_mut());
         }
         ActiveModule::Calculator => {
-            Paragraph::new("EME Calculator [1 to return to Lab Projects]")
-                .block(
-                    Block::bordered()
-                    .border_type(BorderType::Rounded)
-                    .title(" EME Calc ".to_span().into_centered_line())
-                    .fg(Color::Cyan),
-                )
-                .render(workspace_area, frame.buffer_mut());
+            render_calculator(workspace_area, frame, app_state);
         }
     }
+}
+
+fn render_calculator(area: Rect, frame: &mut Frame<'_>, app_state: &AppState) {
+    let outer_block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .title(" EME Calculator ".to_span().into_centered_line())
+        .title_bottom(
+            " Switch Formula [f] Next Field [Tab] Clear Field [c] Close [Esc] "
+            .to_span().into_centered_line()
+        )
+        .fg(Color::Rgb(255, 165, 0));
+
+    let inner = outer_block.inner(area);
+    outer_block.render(area, frame.buffer_mut());
+
+    let [formula_area, inputs_area, result_area] = Layout::vertical([
+        Constraint::Length(3),
+        Constraint::Length(5),
+        Constraint::Fill(1),
+    ])
+    .margin(1).areas(inner);
+
+    Paragraph::new(format!("Active Formula: {}", app_state.calc.formula.title()))
+        .block(Block::bordered().border_type(BorderType::Rounded))
+        .fg(Color::Yellow)
+        .render(formula_area, frame.buffer_mut());
+
+    let labels = app_state.calc.formula.field_labels();
+    let input_chunks = Layout::horizontal(
+        labels
+            .iter()
+            .map(|_| Constraint::Fill(1))
+            .collect::<Vec<_>>(),
+    ).areas::<3>(inputs_area);
+
+    for (i, label) in labels.iter().enumerate() {
+        let is_selected = i == app_state.calc.active_field;
+        let border_color = if is_selected { Color::Green } else { Color:: White };
+        Paragraph::new(app_state.calc.inputs[i].as_str())
+            .block(
+                Block::bordered()
+                    .border_type(BorderType::Rounded)
+                    .title(format!(" {} ", label))
+                    .fg(border_color),
+            )
+            .render(input_chunks[i], frame.buffer_mut());
+    }
+
+    Paragraph::new(app_state.calc.evaluate())
+        .block(
+            Block::bordered()
+                .border_type(BorderType::Rounded)
+                .title(" Results ")
+                .padding(Padding::uniform(1)),
+        )
+        .fg(Color::Cyan)
+        .render(result_area, frame.buffer_mut());
 }
 
 fn render_sidebar(area: Rect, frame:  &mut Frame<'_>, app_state: &AppState) {
