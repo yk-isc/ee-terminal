@@ -33,6 +33,7 @@ pub fn handle_key(key: KeyEvent, app_state: &mut AppState) -> bool {
             KeyCode::Char('2') => app_state.active_module = ActiveModule::Components,
             KeyCode::Char('3') => app_state.active_module = ActiveModule::Calculator,
 
+            // lab projects
             KeyCode::Enter if app_state.active_module == ActiveModule::Projects => {
                 if let Some(index) = app_state.list_state.selected() {
                     if let Some(item) = app_state.items.get_mut(index) {
@@ -54,6 +55,29 @@ pub fn handle_key(key: KeyEvent, app_state: &mut AppState) -> bool {
                 }
                 'j' => {
                     app_state.list_state.select_next();
+                }
+                _ => {}
+            },
+            // EME calculator
+            
+            KeyCode::Tab if app_state.active_module == ActiveModule::Calculator => {
+                app_state.calc.next_field();
+            }
+            KeyCode::Backspace if app_state.active_module == ActiveModule::Calculator => {
+                let idx = app_state.calc.active_field;
+                app_state.calc.inputs[idx].pop();
+            }
+            KeyCode::Char(c) if app_state.active_module == ActiveModule::Calculator => match c {
+                'f' => app_state.calc.next_formula(),
+                'c' => {
+                    let idx = app_state.calc.active_field;
+                    app_state.calc.inputs[idx].clear();
+                }
+                '0'..='9' | '.' => {
+                    let idx = app_state.calc.active_field;
+                    if c != '.' || !app_state.calc.inputs[idx].contains('.') {
+                        app_state.calc.inputs[idx].push(c);
+                    }
                 }
                 _ => {}
             },
